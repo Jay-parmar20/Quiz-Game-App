@@ -1,0 +1,24 @@
+[
+  {
+    "q": "What is the capital of India?",
+    "options": [
+      "Mumbai",
+      "New Delhi",
+      "Kolkata",
+      "Chennai"
+    ],
+    "correct": 1,
+    "time": 20
+  },
+  {
+    "q": "Which language is primarily used for Android app development?",
+    "options": [
+      "Swift",
+      "Kotlin",
+      "Ruby",
+      "PHP"
+    ],
+    "correct": 1,
+    "time": 20
+  }
+]

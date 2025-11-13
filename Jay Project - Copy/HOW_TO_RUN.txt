@@ -1,0 +1,63 @@
+═══════════════════════════════════════════════════════════════
+              HOW TO RUN YOUR QUIZ APP SERVER
+═══════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  EASIEST METHOD (Double-Click):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Find the file: START.bat
+2. Double-click it
+3. A black window will appear showing the server is running
+4. Don't close that window!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ON YOUR PHONE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open your phone browser and go to:
+   http://192.168.1.13:8000/quiz_standalone.html
+
+Make sure your phone and computer are on the SAME WiFi!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ALTERNATIVE: Use PowerShell
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Right-click in the folder → "Open PowerShell here"
+   OR
+   Press Shift + Right-click → "Open PowerShell window here"
+
+2. Type this command and press Enter:
+   .\START.bat
+
+   OR
+
+   .\serve.ps1
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  IF YOU GET ERRORS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Error: "Cannot be loaded because running scripts is disabled"
+  → Right-click PowerShell → Run as Administrator
+  → Type: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+  → Press Enter, then try again
+
+Error: "Cannot reach site"
+  → Make sure phone and computer are on same WiFi
+  → Check your IP address: ipconfig | findstr IPv4
+  → Use that IP instead of 192.168.1.13
+
+Error: "Port already in use"
+  → Close any other server windows
+  → Or change port: .\serve.ps1 -Port 8001
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TO STOP THE SERVER:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Close the black window or press Ctrl+C in PowerShell
+
+═══════════════════════════════════════════════════════════════
+

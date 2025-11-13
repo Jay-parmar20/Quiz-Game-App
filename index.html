@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Quiz Master</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Quiz Master" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        padding: 0;
+        margin: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        height: 100vh;
+        height: 100dvh;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        padding: 0;
+        margin: 0;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+
+      .app-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        margin: 0;
+        overflow-y: auto;
+      }
+
+      .header {
+        padding: 12px 20px 8px;
+        padding-top: max(12px, env(safe-area-inset-top, 12px));
+        text-align: center;
+        color: white;
+        background: rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+        flex-shrink: 0;
+      }
+
+      .header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 3px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .header .subtitle {
+        font-size: 12px;
+        opacity: 0.9;
+      }
+
+      .main-content {
+        flex: 1;
+        padding: 10px 15px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        min-height: 0;
+        justify-content: flex-start;
+      }
+
+      #quizWrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        border: none;
+        margin: 0;
+        flex-shrink: 0;
+      }
+
+      .progress-section {
+        margin: 0;
+        padding: 12px 16px !important;
+      }
+
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 5px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        border-radius: 10px;
+        transition: width 0.3s ease;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .btn {
+        flex: 1;
+        min-height: 48px;
+        min-width: 120px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        padding: 12px 16px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.9);
+        color: #374151;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-secondary:active {
+        background: rgba(255, 255, 255, 0.9);
+        transform: translateY(1px);
+      }
+
+      .settings-btn {
+        flex: 0 0 auto;
+        min-width: 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        font-size: 18px;
+      }
+
+      .top-buttons {
+        margin-bottom: 0;
+        gap: 8px;
+      }
+
+      #intro {
+        padding: 8px 0;
+        margin: 0;
+      }
+
+      #intro p {
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      .bottom-button-container {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .next-btn {
+        width: 100%;
+        font-size: 18px;
+        font-weight: 700;
+        min-height: 56px;
+      }
+
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 0;
+      }
+
+      .category-btn {
+        background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+        border: none;
+        border-radius: 14px;
+        padding: 14px 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        min-height: 55px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .category-btn:active {
+        transform: scale(0.98);
+        background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+      }
+
+      .question-card {
+        margin: 0;
+      }
+
+      .question-text {
+        font-size: 17px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 14px;
+        line-height: 1.4;
+        text-align: center;
+      }
+
+      .choices-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .choice {
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 15px;
+        color: #374151;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .choice:active {
+        transform: scale(0.98);
+      }
+
+      .choice.correct {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border-color: #10b981;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      }
+
+      .choice.wrong {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        border-color: #ef4444;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      }
+
+      .question-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .timer-bar {
+        width: 100%;
+        height: 4px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+
+      .timer-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f59e0b, #ef4444);
+        border-radius: 10px;
+        transition: width 0.3s ease;
+      }
+
+      .result-card {
+        text-align: center;
+      }
+
+      .result-score {
+        font-size: 42px;
+        font-weight: 700;
+        color: #6366f1;
+        margin-bottom: 6px;
+      }
+
+      .result-text {
+        font-size: 17px;
+        color: #374151;
+        margin-bottom: 16px;
+      }
+
+      .result-details {
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .settings-panel {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 16px;
+        padding: 16px;
+        margin: 0;
+      }
+
+      .settings-panel h3 {
+        margin-bottom: 12px !important;
+        font-size: 17px !important;
+      }
+
+      .settings-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .settings-label {
+        font-size: 16px;
+        color: #374151;
+        font-weight: 500;
+      }
+
+      .settings-input {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 16px;
+        width: 80px;
+        text-align: center;
+      }
+
+      .settings-checkbox {
+        width: 20px;
+        height: 20px;
+        accent-color: #6366f1;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      /* Mobile-specific improvements */
+      @media (max-width: 480px) {
+        .header {
+          padding: 10px 15px 6px;
+        }
+
+        .header h1 {
+          font-size: 22px;
+        }
+
+        .header .subtitle {
+          font-size: 11px;
+        }
+
+        .main-content {
+          padding: 8px 12px;
+          gap: 8px;
+        }
+
+        .card {
+          padding: 14px;
+          border-radius: 12px;
+        }
+
+        .btn {
+          min-height: 48px;
+          font-size: 15px;
+          padding: 12px 16px;
+        }
+
+        .category-btn {
+          padding: 16px 10px;
+          font-size: 14px;
+          min-height: 55px;
+        }
+
+        .question-text {
+          font-size: 16px;
+          margin-bottom: 14px;
+        }
+
+        .choice {
+          min-height: 55px;
+          padding: 14px 16px;
+          font-size: 15px;
+        }
+
+        .top-buttons {
+          gap: 8px;
+          flex-direction: row;
+          justify-content: space-between;
+        }
+
+        .top-buttons .btn {
+          flex: 1;
+        }
+
+        .settings-btn {
+          flex: 0 0 auto;
+          width: 44px;
+        }
+
+        .next-btn {
+          min-height: 50px;
+          font-size: 16px;
+        }
+
+        .bottom-button-container {
+          margin-top: 10px;
+          padding-top: 10px;
+        }
+
+        .category-grid {
+          gap: 10px;
+        }
+
+        .choices-container {
+          gap: 10px;
+        }
+      }
+
+      /* Very small screens */
+      @media (max-width: 360px) {
+        .main-content {
+          padding: 8px 10px;
+        }
+
+        .card {
+          padding: 12px;
+        }
+
+        .btn {
+          min-height: 44px;
+          font-size: 14px;
+        }
+
+        .category-btn {
+          padding: 14px 8px;
+          font-size: 13px;
+          min-height: 50px;
+        }
+
+        .question-text {
+          font-size: 15px;
+        }
+
+        .choice {
+          min-height: 50px;
+          padding: 12px 14px;
+          font-size: 14px;
+        }
+
+        .next-btn {
+          min-height: 48px;
+          font-size: 15px;
+        }
+
+        .bottom-button-container {
+          margin-top: 12px;
+          padding-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <div class="header">
+        <h1>🧠 Quiz Master</h1>
+        <div class="subtitle">Test your knowledge</div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Progress Section -->
+        <div class="card progress-section">
+          <div class="progress-label">
+            <span>Progress</span>
+            <span id="quizProgressText">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="quizProgressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card">
+          <!-- Top Button Group -->
+          <div class="button-group top-buttons">
+            <button id="startBtn" class="btn btn-primary">🎯 Start Quiz</button>
+            <button id="restartBtn" class="btn btn-secondary hidden">
+              🔄 Restart
+            </button>
+            <button id="settingsBtn" class="btn btn-secondary settings-btn">
+              ⚙️
+            </button>
+          </div>
+
+          <!-- Category Picker -->
+          <div id="catPicker" class="hidden">
+            <h3 style="margin-bottom: 12px; color: #374151; font-size: 17px">
+              Choose Category
+            </h3>
+            <div class="category-grid">
+              <button class="category-btn" data-pick="Maths">🔢 Maths</button>
+              <button class="category-btn" data-pick="Geography">
+                🌍 Geography
+              </button>
+              <button class="category-btn" data-pick="Technical">
+                💻 Technical
+              </button>
+              <button class="category-btn" data-pick="Science">
+                🔬 Science
+              </button>
+            </div>
+          </div>
+
+          <!-- Settings Panel -->
+          <div id="settingsPanel" class="settings-panel hidden">
+            <h3 style="margin-bottom: 16px; color: #374151; font-size: 18px">
+              Settings
+            </h3>
+            <div class="settings-row">
+              <span class="settings-label">Timer</span>
+              <input
+                type="checkbox"
+                id="setTimerEnabled"
+                class="settings-checkbox"
+                checked
+              />
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Time per question (sec)</span>
+              <input
+                type="number"
+                id="setTimePerQuestion"
+                class="settings-input"
+                min="5"
+                max="300"
+                value="20"
+              />
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Pass percentage (%)</span>
+              <input
+                type="number"
+                id="setPassPercent"
+                class="settings-input"
+                min="0"
+                max="100"
+                value="50"
+              />
+            </div>
+            <div class="button-group" style="margin-top: 16px">
+              <button id="saveSettingsBtn" class="btn btn-primary">
+                Save Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Content -->
+          <div id="quizWrap">
+            <!-- Intro -->
+            <div id="intro">
+              <p
+                style="
+                  color: #6b7280;
+                  text-align: center;
+                  font-size: 15px;
+                  line-height: 1.5;
+                "
+              >
+                Ready to test your knowledge?<br />Choose a category and start
+                your quiz!
+              </p>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard" class="question-card hidden">
+              <div class="question-text" id="qText"></div>
+              <div class="choices-container" id="choices"></div>
+              <div class="question-meta">
+                <div id="qCount"></div>
+                <div id="qTimer"></div>
+              </div>
+              <div class="timer-bar">
+                <div id="timeProgressBar" class="timer-fill"></div>
+              </div>
+            </div>
+
+            <!-- Result Card -->
+            <div id="resultCard" class="result-card hidden">
+              <div class="result-score" id="resultScore">0/5</div>
+              <div class="result-text" id="resultText"></div>
+              <div class="result-details" id="resultDetails"></div>
+              <div class="button-group">
+                <button id="shareBtn" class="btn btn-secondary">
+                  📤 Share
+                </button>
+                <button id="copyBtn" class="btn btn-secondary">📋 Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Next Button -->
+          <div class="bottom-button-container">
+            <button id="nextBtn" class="btn btn-primary next-btn hidden">
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile Quiz App
+      class MobileQuizApp {
+        constructor() {
+          this.currentQuestion = 0;
+          this.score = 0;
+          this.questions = [];
+          this.selectedCategory = "All";
+          this.timerId = null;
+          this.timeLeft = 0;
+          this.chosenAnswers = [];
+          this.settings = this.loadSettings();
+
+          this.initializeApp();
+          this.setupEventListeners();
+          this.setupPWA();
+        }
+
+        initializeApp() {
+          this.loadQuestions();
+          this.applySettingsToUI();
+        }
+
+        loadQuestions() {
+          const defaultQuestions = [
+            // Maths
+            {
+              category: "Maths",
+              q: "What is 7 + 5?",
+              options: ["10", "11", "12", "13"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Maths",
+              q: "What is 15 - 8?",
+              options: ["6", "7", "8", "9"],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Maths",
+              q: "What is 6 × 7?",
+              options: ["40", "42", "44", "46"],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Maths",
+              q: "What is 24 ÷ 4?",
+              options: ["5", "6", "7", "8"],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Maths",
+              q: "What is 3²?",
+              options: ["6", "9", "12", "15"],
+              correct: 1,
+              time: 20,
+            },
+
+            // Geography
+            {
+              category: "Geography",
+              q: "Capital of India?",
+              options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Geography",
+              q: "Capital of France?",
+              options: ["London", "Berlin", "Paris", "Madrid"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Geography",
+              q: "Capital of Japan?",
+              options: ["Seoul", "Beijing", "Tokyo", "Bangkok"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Geography",
+              q: "Capital of Australia?",
+              options: ["Sydney", "Melbourne", "Canberra", "Perth"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Geography",
+              q: "Capital of Brazil?",
+              options: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador"],
+              correct: 2,
+              time: 20,
+            },
+
+            // Technical
+            {
+              category: "Technical",
+              q: "HTML stands for?",
+              options: [
+                "Hyperlinks and Text Markup Language",
+                "Home Tool Markup Language",
+                "HyperText Markup Language",
+                "Hyperlinking Text Management Language",
+              ],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Technical",
+              q: "CSS is used for?",
+              options: [
+                "Structuring content",
+                "Styling web pages",
+                "Storing data",
+                "Running servers",
+              ],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Technical",
+              q: "JavaScript runs primarily on?",
+              options: [
+                "Browser and Node.js",
+                "Only servers",
+                "Only databases",
+                "Only OS kernels",
+              ],
+              correct: 0,
+              time: 20,
+            },
+            {
+              category: "Technical",
+              q: "HTTP status 404 means?",
+              options: ["OK", "Created", "Not Found", "Unauthorized"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Technical",
+              q: "Which is a programming language?",
+              options: ["HTML", "CSS", "SQL", "Python"],
+              correct: 3,
+              time: 20,
+            },
+
+            // Science
+            {
+              category: "Science",
+              q: "H2O is the chemical formula for?",
+              options: ["Hydrogen", "Oxygen", "Water", "Salt"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Science",
+              q: "Planet known as the Red Planet?",
+              options: ["Earth", "Mars", "Jupiter", "Venus"],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Science",
+              q: "Gas most abundant in Earth's atmosphere?",
+              options: ["Oxygen", "Nitrogen", "CO2", "Hydrogen"],
+              correct: 1,
+              time: 20,
+            },
+            {
+              category: "Science",
+              q: "Which organ pumps blood?",
+              options: ["Liver", "Lungs", "Heart", "Kidneys"],
+              correct: 2,
+              time: 20,
+            },
+            {
+              category: "Science",
+              q: "Metal that is liquid at room temp?",
+              options: ["Mercury", "Iron", "Aluminum", "Copper"],
+              correct: 0,
+              time: 20,
+            },
+          ];
+
+          try {
+            const stored = localStorage.getItem("quiz_questions");
+            if (stored) {
+              this.questions = JSON.parse(stored);
+            } else {
+              this.questions = defaultQuestions;
+              this.saveQuestions();
+            }
+          } catch (e) {
+            this.questions = defaultQuestions;
+          }
+        }
+
+        saveQuestions() {
+          localStorage.setItem(
+            "quiz_questions",
+            JSON.stringify(this.questions)
+          );
+        }
+
+        loadSettings() {
+          try {
+            const s = JSON.parse(localStorage.getItem("quiz_settings") || "{}");
+            return {
+              timerEnabled: s.timerEnabled !== false,
+              timePerQuestion: s.timePerQuestion || 20,
+              passPercent: s.passPercent || 50,
+            };
+          } catch (e) {
+            return {
+              timerEnabled: true,
+              timePerQuestion: 20,
+              passPercent: 50,
+            };
+          }
+        }
+
+        saveSettings() {
+          localStorage.setItem("quiz_settings", JSON.stringify(this.settings));
+        }
+
+        applySettingsToUI() {
+          const timerEnabled = document.getElementById("setTimerEnabled");
+          const timePerQuestion = document.getElementById("setTimePerQuestion");
+          const passPercent = document.getElementById("setPassPercent");
+
+          if (timerEnabled) timerEnabled.checked = this.settings.timerEnabled;
+          if (timePerQuestion)
+            timePerQuestion.value = this.settings.timePerQuestion;
+          if (passPercent) passPercent.value = this.settings.passPercent;
+        }
+
+        setupEventListeners() {
+          // Start button
+          document.getElementById("startBtn").addEventListener("click", () => {
+            document.getElementById("catPicker").classList.remove("hidden");
+          });
+
+          // Category selection
+          document.querySelectorAll(".category-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              this.selectedCategory = btn.getAttribute("data-pick");
+              document.getElementById("catPicker").classList.add("hidden");
+              this.startQuiz();
+            });
+          });
+
+          // Next button
+          document.getElementById("nextBtn").addEventListener("click", () => {
+            this.currentQuestion++;
+            if (this.currentQuestion >= this.questions.length) {
+              this.showResults();
+            } else {
+              document.getElementById("nextBtn").classList.add("hidden");
+              this.showQuestion();
+            }
+          });
+
+          // Restart button
+          document
+            .getElementById("restartBtn")
+            .addEventListener("click", () => {
+              this.resetQuiz();
+            });
+
+          // Settings button
+          document
+            .getElementById("settingsBtn")
+            .addEventListener("click", () => {
+              const panel = document.getElementById("settingsPanel");
+              panel.classList.toggle("hidden");
+            });
+
+          // Settings
+          document
+            .getElementById("saveSettingsBtn")
+            .addEventListener("click", () => {
+              const timePerQuestionValue = parseInt(
+                document.getElementById("setTimePerQuestion").value
+              );
+              const passPercentValue = parseInt(
+                document.getElementById("setPassPercent").value
+              );
+
+              this.settings = {
+                timerEnabled:
+                  document.getElementById("setTimerEnabled").checked,
+                timePerQuestion:
+                  timePerQuestionValue > 0 ? timePerQuestionValue : 20,
+                passPercent:
+                  passPercentValue >= 0 && passPercentValue <= 100
+                    ? passPercentValue
+                    : 50,
+              };
+              this.saveSettings();
+              this.showToast("Settings saved!");
+            });
+
+          // Share and Copy
+          document
+            .getElementById("shareBtn")
+            .addEventListener("click", () => this.shareResults());
+          document
+            .getElementById("copyBtn")
+            .addEventListener("click", () => this.copyResults());
+
+          // Keyboard shortcuts
+          document.addEventListener("keydown", (e) => {
+            if (
+              document
+                .getElementById("questionCard")
+                .classList.contains("hidden")
+            )
+              return;
+
+            const key = e.key.toLowerCase();
+            if (["1", "2", "3", "4"].includes(key)) {
+              const idx = parseInt(key, 10) - 1;
+              const choice = document.querySelectorAll(".choice")[idx];
+              if (choice && choice.onclick) choice.onclick();
+            } else if (key === "n") {
+              const nextBtn = document.getElementById("nextBtn");
+              if (!nextBtn.classList.contains("hidden")) nextBtn.click();
+            }
+          });
+        }
+
+        startQuiz() {
+          // Reload settings to ensure latest values are used
+          this.settings = this.loadSettings();
+
+          this.currentQuestion = 0;
+          this.score = 0;
+          this.chosenAnswers = [];
+
+          // Filter questions by category
+          const pool =
+            this.selectedCategory === "All"
+              ? this.questions
+              : this.questions.filter(
+                  (q) => q.category === this.selectedCategory
+                );
+
+          // Take first 5 questions
+          this.questions = pool.slice(0, 5);
+          this.shuffleQuestions();
+
+          this.hideAllPanels();
+          document.getElementById("questionCard").classList.remove("hidden");
+          this.showQuestion();
+        }
+
+        showQuestion() {
+          this.clearTimer();
+          const q = this.questions[this.currentQuestion];
+          const opts = this.shuffleArray([...q.options]);
+          const correctIndex = opts.findIndex(
+            (o) => o === q.options[q.correct]
+          );
+          q._shuffled = { options: opts, correct: correctIndex };
+
+          document.getElementById("qText").textContent = q.q;
+          document.getElementById("qCount").textContent = `Q${
+            this.currentQuestion + 1
+          }/${this.questions.length}`;
+          this.updateQuizProgress();
+
+          const choicesContainer = document.getElementById("choices");
+          choicesContainer.innerHTML = "";
+
+          opts.forEach((opt, i) => {
+            const div = document.createElement("div");
+            div.className = "choice";
+            div.textContent = opt;
+            div.onclick = () => this.selectAnswer(i);
+            choicesContainer.appendChild(div);
+          });
+
+          const perQTime = this.settings.timePerQuestion || q.time || 20;
+          this.timeLeft = perQTime;
+          document.getElementById("qTimer").textContent = this.settings
+            .timerEnabled
+            ? `${this.timeLeft}s`
+            : "No timer";
+          this.updateTimeProgress();
+
+          if (this.settings.timerEnabled) {
+            this.timerId = setInterval(() => {
+              this.timeLeft--;
+              document.getElementById(
+                "qTimer"
+              ).textContent = `${this.timeLeft}s`;
+              this.updateTimeProgress();
+              if (this.timeLeft <= 0) {
+                this.clearTimer();
+                this.markWrong();
+              }
+            }, 1000);
+          }
+        }
+
+        selectAnswer(choiceIdx) {
+          this.clearTimer();
+          const q = this.questions[this.currentQuestion];
+          const choiceEls = document.querySelectorAll(".choice");
+
+          choiceEls.forEach((el, i) => {
+            if (i === (q._shuffled ? q._shuffled.correct : q.correct)) {
+              el.classList.add("correct");
+            }
+            if (
+              i === choiceIdx &&
+              i !== (q._shuffled ? q._shuffled.correct : q.correct)
+            ) {
+              el.classList.add("wrong");
+            }
+            el.onclick = null;
+          });
+
+          const isCorrect =
+            choiceIdx === (q._shuffled ? q._shuffled.correct : q.correct);
+          this.chosenAnswers[this.currentQuestion] = {
+            selected: choiceIdx,
+            correct: q._shuffled ? q._shuffled.correct : q.correct,
+          };
+
+          if (isCorrect) {
+            this.score++;
+            this.hapticFeedback("success");
+          } else {
+            this.hapticFeedback("error");
+          }
+
+          document.getElementById("nextBtn").classList.remove("hidden");
+          if (this.currentQuestion === this.questions.length - 1) {
+            document.getElementById("nextBtn").textContent = "Finish";
+          }
+        }
+
+        markWrong() {
+          const q = this.questions[this.currentQuestion];
+          const choiceEls = document.querySelectorAll(".choice");
+
+          choiceEls.forEach((el, i) => {
+            if (i === (q._shuffled ? q._shuffled.correct : q.correct)) {
+              el.classList.add("correct");
+            }
+            el.onclick = null;
+          });
+
+          document.getElementById("nextBtn").classList.remove("hidden");
+          if (this.currentQuestion === this.questions.length - 1) {
+            document.getElementById("nextBtn").textContent = "Finish";
+          }
+        }
+
+        showResults() {
+          this.hideAllPanels();
+          document.getElementById("resultCard").classList.remove("hidden");
+
+          const percent = Math.round(
+            (this.score / this.questions.length) * 100
+          );
+          const pass = percent >= this.settings.passPercent;
+
+          document.getElementById(
+            "resultScore"
+          ).textContent = `${this.score}/${this.questions.length}`;
+          document.getElementById("resultText").textContent = `${percent}% - ${
+            pass ? "Passed! 🎉" : "Try again! 💪"
+          }`;
+
+          const details = document.getElementById("resultDetails");
+          details.innerHTML = `
+                    <div style="font-size: 14px; color: #6b7280;">
+                        <div>Best Score: ${this.getBestScore()}</div>
+                        <div>Category: ${this.selectedCategory}</div>
+                    </div>
+                `;
+
+          this.saveHighScore(percent);
+        }
+
+        resetQuiz() {
+          this.hideAllPanels();
+          document.getElementById("intro").classList.remove("hidden");
+          document.getElementById("startBtn").classList.remove("hidden");
+          document.getElementById("nextBtn").textContent = "Next →";
+        }
+
+        hideAllPanels() {
+          document.getElementById("intro").classList.add("hidden");
+          document.getElementById("questionCard").classList.add("hidden");
+          document.getElementById("resultCard").classList.add("hidden");
+          document.getElementById("catPicker").classList.add("hidden");
+          document.getElementById("settingsPanel").classList.add("hidden");
+          document.getElementById("startBtn").classList.add("hidden");
+          document.getElementById("nextBtn").classList.add("hidden");
+          document.getElementById("restartBtn").classList.add("hidden");
+        }
+
+        updateQuizProgress() {
+          const pct = Math.round(
+            (this.currentQuestion / this.questions.length) * 100
+          );
+          document.getElementById("quizProgressBar").style.width = pct + "%";
+          document.getElementById("quizProgressText").textContent = pct + "%";
+        }
+
+        updateTimeProgress() {
+          const q = this.questions[this.currentQuestion];
+          const total = this.settings.timePerQuestion || q.time || 20;
+          const pct = Math.max(
+            0,
+            Math.min(100, Math.round((this.timeLeft / total) * 100))
+          );
+          document.getElementById("timeProgressBar").style.width = pct + "%";
+        }
+
+        clearTimer() {
+          if (this.timerId) {
+            clearInterval(this.timerId);
+            this.timerId = null;
+          }
+        }
+
+        shuffleArray(arr) {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        }
+
+        shuffleQuestions() {
+          this.questions = this.shuffleArray([...this.questions]);
+        }
+
+        hapticFeedback(type) {
+          if (navigator.vibrate) {
+            navigator.vibrate(type === "success" ? 30 : [20, 40, 20]);
+          }
+        }
+
+        showToast(message) {
+          // Simple toast notification
+          const toast = document.createElement("div");
+          toast.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0, 0, 0, 0.8);
+                    color: white;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    z-index: 10000;
+                `;
+          toast.textContent = message;
+          document.body.appendChild(toast);
+
+          setTimeout(() => {
+            document.body.removeChild(toast);
+          }, 2000);
+        }
+
+        getBestScore() {
+          try {
+            const scores = JSON.parse(
+              localStorage.getItem("quiz_highscores") || "[]"
+            );
+            return scores.length > 0
+              ? `${scores[0].score}/${scores[0].total} (${scores[0].percent}%)`
+              : "—";
+          } catch (e) {
+            return "—";
+          }
+        }
+
+        saveHighScore(percent) {
+          try {
+            const scores = JSON.parse(
+              localStorage.getItem("quiz_highscores") || "[]"
+            );
+            const newScore = {
+              date: new Date().toISOString(),
+              score: this.score,
+              total: this.questions.length,
+              percent: percent,
+            };
+
+            scores.unshift(newScore);
+            scores.sort((a, b) => b.percent - a.percent);
+            localStorage.setItem(
+              "quiz_highscores",
+              JSON.stringify(scores.slice(0, 10))
+            );
+          } catch (e) {
+            // Ignore errors
+          }
+        }
+
+        async shareResults() {
+          const percent = Math.round(
+            (this.score / this.questions.length) * 100
+          );
+          const text = `I scored ${this.score}/${this.questions.length} (${percent}%) on Quiz Master! 🧠`;
+
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: "Quiz Results", text });
+            } catch (e) {
+              this.copyToClipboard(text);
+            }
+          } else {
+            this.copyToClipboard(text);
+          }
+        }
+
+        async copyResults() {
+          const percent = Math.round(
+            (this.score / this.questions.length) * 100
+          );
+          const text = `I scored ${this.score}/${this.questions.length} (${percent}%) on Quiz Master! 🧠`;
+          this.copyToClipboard(text);
+        }
+
+        async copyToClipboard(text) {
+          try {
+            await navigator.clipboard.writeText(text);
+            this.showToast("Copied to clipboard!");
+          } catch (e) {
+            this.showToast(text);
+          }
+        }
+
+        setupPWA() {
+          // Service Worker registration
+          if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+              navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+          }
+        }
+      }
+
+      // Initialize the app
+      const app = new MobileQuizApp();
+    </script>
+  </body>
+</html>

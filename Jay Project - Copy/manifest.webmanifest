@@ -1,0 +1,30 @@
+{
+  "id": ".",
+  "name": "QuizMaster Pro",
+  "short_name": "QuizMaster",
+  "description": "Test your knowledge with style - A modern quiz app",
+  "start_url": "./quiz_standalone.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f23",
+  "theme_color": "#6366f1",
+  "categories": ["education", "games", "entertainment"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start Quiz",
+      "short_name": "Quiz",
+      "description": "Start a new quiz",
+      "url": "./quiz_standalone.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+═══════════════════════════════════════════════════════════════
+         ALL WAYS TO RUN YOUR QUIZ APP ON MOBILE
+═══════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│ METHOD 1: Double-Click START.bat (Easiest - Recommended!)   │
+└─────────────────────────────────────────────────────────────┘
+   ✓ Double-click START.bat
+   ✓ Open on phone: http://192.168.1.13:8000/quiz_standalone.html
+   ✓ Same WiFi required
+
+┌─────────────────────────────────────────────────────────────┐
+│ METHOD 2: Deploy to Netlify (Works From Anywhere!)         │
+└─────────────────────────────────────────────────────────────┘
+   1. Go to: https://app.netlify.com/drop
+   2. Drag your "Jay Project - Copy" folder onto the page
+   3. Wait 10 seconds
+   4. Copy the URL it gives you
+   5. Open on phone: YOUR-URL/quiz_standalone.html
+   ✓ No WiFi needed!
+   ✓ Works forever (free)
+
+┌─────────────────────────────────────────────────────────────┐
+│ METHOD 3: Use LocalTunnel (Public URL, No Setup)           │
+└─────────────────────────────────────────────────────────────┘
+   1. Run: .\method_localTunnel.ps1
+   2. Follow instructions
+   3. Copy the URL it gives you (e.g., https://abc.loca.lt)
+   4. Open on phone
+   ✓ Works from different networks!
+
+┌─────────────────────────────────────────────────────────────┐
+│ METHOD 4: Use ngrok (Professional, Requires Account)        │
+└─────────────────────────────────────────────────────────────┘
+   1. Download ngrok: https://ngrok.com/download
+   2. Extract to this folder
+   3. Sign up at ngrok.com (free)
+   4. Run: .\method_ngrok.ps1
+   5. Copy HTTPS URL
+   ✓ Professional tunneling
+   ✓ HTTPS included
+
+┌─────────────────────────────────────────────────────────────┐
+│ METHOD 5: VS Code Live Server                               │
+└─────────────────────────────────────────────────────────────┘
+   1. Install VS Code: https://code.visualstudio.com/
+   2. Install "Live Server" extension
+   3. Right-click quiz_standalone.html → Open with Live Server
+   4. Use IP shown in VS Code
+
+┌─────────────────────────────────────────────────────────────┐
+│ METHOD 6: Copy Files to Phone Directly                     │
+└─────────────────────────────────────────────────────────────┘
+   For Android:
+   1. Connect phone via USB
+   2. Copy "Jay Project - Copy" folder to phone
+   3. Install "Kiwi Browser" from Play Store
+   4. Open quiz_standalone.html from phone storage
+   5. Install as PWA from browser menu
+   ✓ Works completely offline!
+
+═══════════════════════════════════════════════════════════════
+                    QUICK RECOMMENDATION
+═══════════════════════════════════════════════════════════════
+
+FOR TESTING:        → Use START.bat
+FOR SHARING:         → Use Netlify (drag & drop)
+FOR PRODUCTION:      → Use Netlify or GitHub Pages
+
+═══════════════════════════════════════════════════════════════
+

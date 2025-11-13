@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>College Quiz App - Simple Version</title>
+    <style>
+      :root {
+        --bg: #0e1526;
+        --card: #0b1220;
+        --accent: #06b6d4;
+        --muted: #cbd5e1;
+        --success: #10b981;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, Segoe UI, Roboto, Arial;
+        background: linear-gradient(180deg, #071029 0%, #071a2a 100%);
+        color: #e6eef6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .app {
+        width: 100%;
+        max-width: 920px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+      header h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(0, 0, 0, 0.06)
+        );
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 6px 20px rgba(2, 6, 23, 0.6);
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      button {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 8px 12px;
+        border-radius: 8px;
+        color: inherit;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.06s ease;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #072025;
+        border: 0;
+      }
+      button:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      .quiz-area {
+        margin-top: 12px;
+      }
+      .question {
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .choices {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .choice {
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        cursor: pointer;
+        transition: transform 0.08s ease, background 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .choice:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .choice:active {
+        transform: scale(0.995);
+      }
+      .choice.correct {
+        outline: 3px solid rgba(16, 185, 129, 0.14);
+        background: rgba(16, 185, 129, 0.03);
+      }
+      .choice.wrong {
+        outline: 3px solid rgba(239, 68, 68, 0.12);
+        background: rgba(239, 68, 68, 0.03);
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      .hidden {
+        display: none;
+      }
+      .bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        transition: width 0.2s ease;
+      }
+      .bar.time .bar-fill {
+        background: linear-gradient(90deg, #06b6d4, #10b981);
+      }
+      footer {
+        margin-top: 14px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 760px) {
+        header h1 {
+          font-size: 18px;
+        }
+        body {
+          padding: 12px;
+        }
+        .card {
+          padding: 14px;
+        }
+        .choice {
+          padding: 14px;
+        }
+        button {
+          padding: 10px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div>
+          <h1>College Quiz App</h1>
+          <p>Simple Version - Works Offline</p>
+        </div>
+        <div style="text-align: right">
+          <div id="scoreDisplay">Score: 0</div>
+          <div id="timerDisplay">Timer: --</div>
+        </div>
+      </header>
+
+      <div class="card">
+        <div style="margin-bottom: 10px">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 6px;
+              color: var(--muted);
+            "
+          >
+            <span>Quiz Progress</span>
+            <span id="quizProgressText">0%</span>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <div id="quizProgressBar" class="bar-fill"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="startBtn" class="primary">Start Quiz</button>
+          <button id="nextBtn" class="ghost hidden">Next</button>
+          <button id="restartBtn" class="hidden">Restart</button>
+        </div>
+
+        <div id="catPicker" class="card hidden" style="margin-top: 10px">
+          <h3 style="margin: 6px 0">Choose a category</h3>
+          <div class="controls" style="flex-wrap: wrap">
+            <button class="primary" data-pick="Maths">Maths</button>
+            <button class="primary" data-pick="Geography">Geography</button>
+            <button class="primary" data-pick="Technical">Technical</button>
+            <button class="primary" data-pick="Science">Science</button>
+          </div>
+        </div>
+
+        <div id="quizWrap" class="quiz-area">
+          <div id="intro" class="col">
+            <p style="color: var(--muted)">
+              Ready to take the quiz? Click <strong>Start Quiz</strong> to
+              begin.
+            </p>
+          </div>
+
+          <div id="questionCard" class="hidden">
+            <div class="question" id="qText"></div>
+            <div class="choices" id="choices"></div>
+            <div class="meta">
+              <div id="qCount"></div>
+              <div id="qTimer"></div>
+            </div>
+            <div class="bar time" style="margin-top: 8px" aria-hidden="true">
+              <div id="timeProgressBar" class="bar-fill"></div>
+            </div>
+          </div>
+
+          <div id="resultCard" class="hidden">
+            <h3>Results</h3>
+            <p id="resultText"></p>
+            <div class="controls" style="margin-top: 8px">
+              <button id="shareBtn" class="ghost">Share Results</button>
+              <button id="copyBtn">Copy Summary</button>
+            </div>
+          </div>
+        </div>
+
+        <footer>Quiz App - Simple Version - Works on any device!</footer>
+      </div>
+    </div>
+
+    <script>
+      // Simple quiz engine - no PWA features needed
+      const defaultQuestions = [
+        {
+          category: "Maths",
+          q: "What is 7 + 5?",
+          options: ["10", "11", "12", "13"],
+          correct: 2,
+          time: 20,
+        },
+        {
+          category: "Geography",
+          q: "Capital of India?",
+          options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+          correct: 1,
+          time: 20,
+        },
+        {
+          category: "Technical",
+          q: "HTML stands for?",
+          options: [
+            "Hyperlinks and Text Markup Language",
+            "Home Tool Markup Language",
+            "HyperText Markup Language",
+            "Hyperlinking Text Management Language",
+          ],
+          correct: 2,
+          time: 20,
+        },
+        {
+          category: "Science",
+          q: "H2O is the chemical formula for?",
+          options: ["Hydrogen", "Oxygen", "Water", "Salt"],
+          correct: 2,
+          time: 20,
+        },
+        {
+          category: "Maths",
+          q: "What is 15 - 8?",
+          options: ["6", "7", "8", "9"],
+          correct: 1,
+          time: 20,
+        },
+        {
+          category: "Geography",
+          q: "Capital of France?",
+          options: ["London", "Berlin", "Paris", "Madrid"],
+          correct: 2,
+          time: 20,
+        },
+        {
+          category: "Technical",
+          q: "CSS is used for?",
+          options: [
+            "Structuring content",
+            "Styling web pages",
+            "Storing data",
+            "Running servers",
+          ],
+          correct: 1,
+          time: 20,
+        },
+        {
+          category: "Science",
+          q: "Planet known as the Red Planet?",
+          options: ["Earth", "Mars", "Jupiter", "Venus"],
+          correct: 1,
+          time: 20,
+        },
+        {
+          category: "Maths",
+          q: "What is 6 × 7?",
+          options: ["40", "42", "44", "46"],
+          correct: 1,
+          time: 20,
+        },
+        {
+          category: "Geography",
+          q: "Capital of Japan?",
+          options: ["Seoul", "Beijing", "Tokyo", "Bangkok"],
+          correct: 2,
+          time: 20,
+        },
+      ];
+
+      let questions = [...defaultQuestions];
+      let selectedCategory = "All";
+      let currentIndex = 0;
+      let score = 0;
+      let timerId = null;
+      let timeLeft = 0;
+      let chosenAnswers = [];
+
+      const elements = {
+        startBtn: document.getElementById("startBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        restartBtn: document.getElementById("restartBtn"),
+        qText: document.getElementById("qText"),
+        choices: document.getElementById("choices"),
+        questionCard: document.getElementById("questionCard"),
+        intro: document.getElementById("intro"),
+        resultCard: document.getElementById("resultCard"),
+        resultText: document.getElementById("resultText"),
+        qCount: document.getElementById("qCount"),
+        qTimer: document.getElementById("qTimer"),
+        scoreDisplay: document.getElementById("scoreDisplay"),
+        timerDisplay: document.getElementById("timerDisplay"),
+      };
+
+      function startQuiz() {
+        currentIndex = 0;
+        score = 0;
+        chosenAnswers = [];
+
+        // Filter by category for this session
+        const pool =
+          selectedCategory === "All"
+            ? questions
+            : questions.filter((q) => q.category === selectedCategory);
+
+        // Limit to 5 questions per category
+        questions = pool.slice(0, 5);
+        shuffleQuestions();
+        updateScore();
+        elements.intro.classList.add("hidden");
+        elements.resultCard.classList.add("hidden");
+        elements.questionCard.classList.remove("hidden");
+        elements.startBtn.classList.add("hidden");
+        elements.nextBtn.classList.add("hidden");
+        elements.restartBtn.classList.add("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        clearTimer();
+        const q = questions[currentIndex];
+        const opts = shuffleArray([...q.options]);
+        const correctIndex = opts.findIndex((o) => o === q.options[q.correct]);
+        q._shuffled = { options: opts, correct: correctIndex };
+        elements.qText.textContent = q.q;
+        elements.qCount.textContent = `Question ${currentIndex + 1} of ${
+          questions.length
+        }`;
+        updateQuizProgress();
+        elements.choices.innerHTML = "";
+        opts.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className = "choice";
+          div.tabIndex = 0;
+          div.textContent = opt;
+          div.onclick = () => selectAnswer(i);
+          div.onkeypress = (e) => {
+            if (e.key === "Enter") selectAnswer(i);
+          };
+          elements.choices.appendChild(div);
+        });
+        timeLeft = q.time || 20;
+        elements.qTimer.textContent = `Time: ${timeLeft}s`;
+        updateTimeProgress();
+        timerId = setInterval(() => {
+          timeLeft--;
+          elements.qTimer.textContent = `Time: ${timeLeft}s`;
+          updateTimeProgress();
+          if (timeLeft <= 0) {
+            clearTimer();
+            markWrong();
+          }
+        }, 1000);
+      }
+
+      function clearTimer() {
+        if (timerId) clearInterval(timerId);
+        timerId = null;
+      }
+
+      function selectAnswer(choiceIdx) {
+        clearTimer();
+        const q = questions[currentIndex];
+        const choiceEls = Array.from(document.querySelectorAll(".choice"));
+        choiceEls.forEach((el, i) => {
+          if (i === (q._shuffled ? q._shuffled.correct : q.correct))
+            el.classList.add("correct");
+          if (i === choiceIdx && i !== q.correct) el.classList.add("wrong");
+          el.onclick = null;
+        });
+        const isCorrect =
+          choiceIdx === (q._shuffled ? q._shuffled.correct : q.correct);
+        chosenAnswers[currentIndex] = {
+          selected: choiceIdx,
+          correct: q._shuffled ? q._shuffled.correct : q.correct,
+        };
+        if (isCorrect) {
+          score++;
+        }
+        updateScore();
+        elements.nextBtn.classList.remove("hidden");
+        if (currentIndex === questions.length - 1)
+          elements.nextBtn.textContent = "Finish";
+      }
+
+      function markWrong() {
+        const q = questions[currentIndex];
+        const choiceEls = Array.from(document.querySelectorAll(".choice"));
+        choiceEls.forEach((el, i) => {
+          if (i === (q._shuffled ? q._shuffled.correct : q.correct))
+            el.classList.add("correct");
+          el.onclick = null;
+        });
+        elements.nextBtn.classList.remove("hidden");
+        if (currentIndex === questions.length - 1)
+          elements.nextBtn.textContent = "Finish";
+      }
+
+      elements.startBtn.addEventListener("click", () => {
+        const picker = document.getElementById("catPicker");
+        if (picker) picker.classList.remove("hidden");
+      });
+
+      elements.nextBtn.addEventListener("click", () => {
+        currentIndex++;
+        if (currentIndex >= questions.length) {
+          showResults();
+        } else {
+          elements.nextBtn.classList.add("hidden");
+          showQuestion();
+        }
+      });
+
+      elements.restartBtn.addEventListener("click", () => {
+        elements.startBtn.classList.remove("hidden");
+        elements.questionCard.classList.add("hidden");
+        elements.resultCard.classList.add("hidden");
+      });
+
+      // Category picker behavior
+      document
+        .getElementById("catPicker")
+        .querySelectorAll("button[data-pick]")
+        .forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedCategory = btn.getAttribute("data-pick") || "All";
+            document.getElementById("catPicker").classList.add("hidden");
+            startQuiz();
+          });
+        });
+
+      function showResults() {
+        elements.questionCard.classList.add("hidden");
+        elements.resultCard.classList.remove("hidden");
+        elements.resultText.innerHTML = buildResultsHtml();
+        elements.restartBtn.classList.remove("hidden");
+        elements.startBtn.classList.add("hidden");
+        elements.nextBtn.classList.add("hidden");
+      }
+
+      function updateScore() {
+        elements.scoreDisplay.textContent = `Score: ${score}`;
+        elements.timerDisplay.textContent = `Timer: ${timeLeft}s`;
+      }
+
+      function updateQuizProgress() {
+        const pct = Math.round(
+          (currentIndex / Math.max(questions.length, 1)) * 100
+        );
+        const bar = document.getElementById("quizProgressBar");
+        const label = document.getElementById("quizProgressText");
+        if (bar) bar.style.width = pct + "%";
+        if (label) label.textContent = pct + "%";
+      }
+
+      function updateTimeProgress() {
+        const q = questions[currentIndex];
+        const total = q.time || 20;
+        const pct = Math.max(
+          0,
+          Math.min(100, Math.round((timeLeft / total) * 100))
+        );
+        const bar = document.getElementById("timeProgressBar");
+        if (bar) bar.style.width = pct + "%";
+      }
+
+      function buildResultsHtml() {
+        const percent = Math.round((score / questions.length) * 100);
+        const pass = percent >= 50;
+        const header = `<div class="card" style="margin:10px 0;padding:10px"><div><strong>Score:</strong> ${score}/${
+          questions.length
+        } (${percent}%) — ${
+          pass
+            ? '<span style="color:#10b981">Pass</span>'
+            : '<span style="color:#ef4444">Fail</span>'
+        }</div></div>`;
+        const rows = questions
+          .map((q, i) => {
+            const opts = q._shuffled ? q._shuffled.options : q.options;
+            const corr = q._shuffled ? q._shuffled.correct : q.correct;
+            const picked = chosenAnswers[i]?.selected;
+            const items = opts
+              .map((o, idx) => {
+                const marker = idx === corr ? "✓" : idx === picked ? "✗" : "";
+                const color =
+                  idx === corr
+                    ? 'style="color:#10b981"'
+                    : idx === picked && idx !== corr
+                    ? 'style="color:#ef4444"'
+                    : "";
+                return `<li ${color}>${marker} ${o}</li>`;
+              })
+              .join("");
+            const status = picked === corr ? "Correct" : "Wrong";
+            return `<div class="card" style="margin-top:10px"><div class="question">Q${
+              i + 1
+            }. ${
+              q.q
+            }</div><ul style="margin:6px 0 0 18px">${items}</ul><div style="color:var(--muted);margin-top:6px">${status}</div></div>`;
+          })
+          .join("");
+        return header + rows;
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function shuffleQuestions() {
+        questions = shuffleArray(questions.map((q) => ({ ...q })));
+      }
+
+      // Keyboard shortcuts: 1-4 to answer, N for next
+      document.addEventListener("keydown", (e) => {
+        if (elements.questionCard.classList.contains("hidden")) return;
+        const key = e.key.toLowerCase();
+        if (["1", "2", "3", "4"].includes(key)) {
+          const idx = parseInt(key, 10) - 1;
+          const btn = document.querySelectorAll(".choice")[idx];
+          if (btn && btn.onclick) btn.onclick();
+        } else if (key === "n") {
+          if (!elements.nextBtn.classList.contains("hidden"))
+            elements.nextBtn.click();
+        }
+      });
+
+      // Share/Copy results
+      document
+        .getElementById("shareBtn")
+        .addEventListener("click", async () => {
+          const percent = Math.round(
+            (score / Math.max(1, questions.length)) * 100
+          );
+          const text = `I scored ${score}/${questions.length} (${percent}%) on the College Quiz App!`;
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: "Quiz Results", text });
+            } catch {}
+          } else {
+            try {
+              await navigator.clipboard.writeText(text);
+              alert("Copied to clipboard");
+            } catch {
+              alert(text);
+            }
+          }
+        });
+
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        const percent = Math.round(
+          (score / Math.max(1, questions.length)) * 100
+        );
+        const text = `I scored ${score}/${questions.length} (${percent}%) on the College Quiz App!`;
+        try {
+          await navigator.clipboard.writeText(text);
+          alert("Copied to clipboard");
+        } catch {
+          alert(text);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+═══════════════════════════════════════════════════════════════
+  HOW TO START THE SERVER FOR MOBILE ACCESS
+═══════════════════════════════════════════════════════════════
+
+EASIEST METHOD:
+1. Double-click: START.bat
+   (This uses Node.js http-server)
+
+2. On your phone, open:
+   http://192.168.1.13:8000/quiz_standalone.html
+
+═══════════════════════════════════════════════════════════════
+
+ALTERNATIVE METHODS:
+
+Method 2: Use PowerShell (requires Admin for network access)
+   Right-click PowerShell → Run as Administrator
+   Then run: .\serve.ps1
+
+Method 3: Use Python (if installed)
+   python -m http.server 8000 --bind 0.0.0.0
+
+═══════════════════════════════════════════════════════════════
+
+IMPORTANT NOTES:
+- Make sure your phone and computer are on the same WiFi
+- If you get "Invalid Hostname" error, use START.bat instead
+- Your IP might be different - check with: ipconfig
+
+═══════════════════════════════════════════════════════════════
+

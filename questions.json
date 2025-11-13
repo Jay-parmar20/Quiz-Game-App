@@ -1,0 +1,77 @@
+[
+  {
+    "question": "What is the capital of France?",
+    "options": ["London", "Berlin", "Paris", "Madrid"],
+    "correct": 2
+  },
+  {
+    "question": "Which planet is known as the Red Planet?",
+    "options": ["Venus", "Mars", "Jupiter", "Saturn"],
+    "correct": 1
+  },
+  {
+    "question": "What is 15 + 27?",
+    "options": ["40", "42", "44", "46"],
+    "correct": 1
+  },
+  {
+    "question": "Who painted the Mona Lisa?",
+    "options": ["Van Gogh", "Picasso", "Da Vinci", "Monet"],
+    "correct": 2
+  },
+  {
+    "question": "What is the largest ocean on Earth?",
+    "options": ["Atlantic", "Indian", "Arctic", "Pacific"],
+    "correct": 3
+  },
+  {
+    "question": "Which programming language is known for web development?",
+    "options": ["Python", "JavaScript", "C++", "Java"],
+    "correct": 1
+  },
+  {
+    "question": "What is the chemical symbol for gold?",
+    "options": ["Go", "Gd", "Au", "Ag"],
+    "correct": 2
+  },
+  {
+    "question": "How many continents are there?",
+    "options": ["5", "6", "7", "8"],
+    "correct": 2
+  },
+  {
+    "question": "What is the square root of 64?",
+    "options": ["6", "7", "8", "9"],
+    "correct": 2
+  },
+  {
+    "question": "Which year did World War II end?",
+    "options": ["1944", "1945", "1946", "1947"],
+    "correct": 1
+  },
+  {
+    "question": "What is the capital of Japan?",
+    "options": ["Osaka", "Tokyo", "Kyoto", "Hiroshima"],
+    "correct": 1
+  },
+  {
+    "question": "Which element has the chemical symbol 'O'?",
+    "options": ["Gold", "Silver", "Oxygen", "Iron"],
+    "correct": 2
+  },
+  {
+    "question": "What is 12 × 8?",
+    "options": ["84", "96", "104", "112"],
+    "correct": 1
+  },
+  {
+    "question": "Who wrote 'Romeo and Juliet'?",
+    "options": ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"],
+    "correct": 1
+  },
+  {
+    "question": "What is the smallest country in the world?",
+    "options": ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+    "correct": 1
+  }
+]
